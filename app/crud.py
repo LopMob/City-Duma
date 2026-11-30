@@ -220,19 +220,26 @@ def set_meeting_status(
     return meeting
 
 
-def _ensure_quorum(db: Session, meeting: models.Meeting) -> None:
-    """Заседание комиссии можно провести, только если присутствует
-    больше половины членов этой комиссии. На пленарные заседания
-    (commission_id is None) правило не распространяется."""
-    if meeting.commission_id is None:
-        return
+def quorum_status(db: Session, meeting: models.Meeting) -> schemas.QuorumStatus:
+    """Сколько членов комиссии присутствует и хватает ли их для кворума.
 
-    total_members = len(list_memberships(db, meeting.commission_id))
-    if total_members == 0:
-        raise ConflictError(
-            "В комиссии нет ни одного члена — заседание провести нельзя"
+    Кворум: присутствует больше половины членов комиссии
+    (required = members // 2 + 1). На пленарные заседания
+    (commission_id is None) правило не распространяется.
+    Одна формула для предпросмотра (GET /meetings/{id}/quorum) и проверки
+    при проведении заседания — они не могут разойтись.
+    """
+    if meeting.commission_id is None:
+        return schemas.QuorumStatus(
+            meeting_id=meeting.id,
+            applies=False,
+            members=0,
+            present=0,
+            required=0,
+            has_quorum=True,
         )
 
+    total_members = len(list_memberships(db, meeting.commission_id))
     present_count = len(
         [
             a
@@ -245,7 +252,29 @@ def _ensure_quorum(db: Session, meeting: models.Meeting) -> None:
         ]
     )
     required = total_members // 2 + 1
-    if present_count < required:
+    return schemas.QuorumStatus(
+        meeting_id=meeting.id,
+        applies=True,
+        members=total_members,
+        present=present_count,
+        required=required,
+        has_quorum=total_members > 0 and present_count >= required,
+    )
+
+
+def _ensure_quorum(db: Session, meeting: models.Meeting) -> None:
+    """Заседание комиссии можно провести, только если присутствует
+    больше половины членов этой комиссии."""
+    status = quorum_status(db, meeting)
+    if not status.applies:
+        return
+
+    if status.members == 0:
+        raise ConflictError(
+            "В комиссии нет ни одного члена — заседание провести нельзя"
+        )
+
+    if not status.has_quorum:
         # ЛР8: предметная метрика и событие в журнале.
         instruments.QUORUM_REJECTIONS.inc()
         logs.get_logger().info(
@@ -253,14 +282,14 @@ def _ensure_quorum(db: Session, meeting: models.Meeting) -> None:
             extra={
                 "event": "quorum_rejected",
                 "meeting_id": meeting.id,
-                "present": present_count,
-                "members": total_members,
-                "required": required,
+                "present": status.present,
+                "members": status.members,
+                "required": status.required,
             },
         )
         raise ConflictError(
-            f"Нет кворума: присутствует {present_count} из {total_members} членов комиссии, "
-            f"требуется не менее {required}"
+            f"Нет кворума: присутствует {status.present} из {status.members} "
+            f"членов комиссии, требуется не менее {status.required}"
         )
 
 

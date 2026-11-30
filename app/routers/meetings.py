@@ -47,6 +47,15 @@ def get_meeting(meeting_id: int, db: DbSession):
     return _get_meeting_or_404(db, meeting_id)
 
 
+@router.get("/{meeting_id}/quorum", response_model=schemas.QuorumStatus)
+def get_quorum(meeting_id: int, db: DbSession):
+    """Есть ли кворум сейчас: сколько членов комиссии присутствует и сколько нужно.
+
+    Ничего не меняет — показывает заранее, получится ли провести заседание.
+    """
+    return crud.quorum_status(db, _get_meeting_or_404(db, meeting_id))
+
+
 @router.patch("/{meeting_id}/status", response_model=schemas.MeetingRead)
 def set_meeting_status(
     meeting_id: int, data: schemas.MeetingStatusUpdate, db: DbSession

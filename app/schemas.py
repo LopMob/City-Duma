@@ -99,6 +99,18 @@ class MeetingStatusUpdate(BaseModel):
     status: MeetingStatus
 
 
+class QuorumStatus(BaseModel):
+    """Предпросмотр кворума заседания (ЛР8, ISSUE-9)."""
+
+    meeting_id: int
+    # False — пленарное заседание, правило кворума не применяется.
+    applies: bool
+    members: int
+    present: int
+    required: int
+    has_quorum: bool
+
+
 class MeetingRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
