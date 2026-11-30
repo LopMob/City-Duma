@@ -151,6 +151,25 @@ make infra-apply ENV=production      # привести сервер к нужн
 Устройство и настройка — [`docs/ANSIBLE.md`](docs/ANSIBLE.md), сценарий защиты —
 [`docs/LR7_DEFENSE.md`](docs/LR7_DEFENSE.md).
 
+## Наблюдаемость (ЛР8)
+
+Журналы приложения — JSON с идентификатором запроса и без секретов, метрики —
+на `/metrics`, готовность (с проверкой БД) — на `/ready`. Prometheus, Grafana,
+node-exporter и cAdvisor описаны в `monitoring/` и разворачиваются Ansible.
+Панель «Городская Дума» показывает доступность, нагрузку, ошибки, время
+ответа, ресурсы и заседания; 10 правил обнаружения проблем покрыты тестами.
+
+```
+make monitoring-up          # локально, рядом с make container-up
+make monitoring-check       # синтаксис и тесты правил оповещения
+make logs                   # журнал приложения
+make snapshot               # снимок состояния до/после выпуска
+```
+
+Устройство — [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md), что делать при
+сбое — [`docs/RUNBOOK.md`](docs/RUNBOOK.md), сценарий защиты —
+[`docs/LR8_DEFENSE.md`](docs/LR8_DEFENSE.md).
+
 ## Git-процесс
 
 Правила ветвления, коммитов и приёмки PR — в
@@ -167,6 +186,7 @@ scripts/        — резервное копирование/восстанов
 .gitlab/        — CODEOWNERS (критические файлы) и шаблон merge request
 .gitlab-ci.yml  — pipeline GitLab CI/CD (ЛР5–7)
 ansible/        — управление конфигурацией серверов (ЛР7)
+monitoring/     — Prometheus, Grafana, правила оповещения, панель (ЛР8)
 docs/           — ТЗ, модель данных, разделение задач по команде
 Makefile        — единый командный интерфейс проекта
 ```
