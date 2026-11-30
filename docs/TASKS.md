@@ -41,4 +41,5 @@
 ЛР7 (Ansible): задача [`docs/tasks/ISSUE-7-ansible.md`](tasks/ISSUE-7-ansible.md),
 ветка `feature/lab7-ansible`.
 
-ЛР8 (наблюдаемость): задача [`docs/tasks/ISSUE-8-observability.md`](tasks/ISSUE-8-observability.md).
+ЛР8 (наблюдаемость): задача [`docs/tasks/ISSUE-8-observability.md`](tasks/ISSUE-8-observability.md);
+итоговое изменение — [`docs/tasks/ISSUE-9-quorum-preview.md`](tasks/ISSUE-9-quorum-preview.md).
