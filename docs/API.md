@@ -68,3 +68,7 @@ curl -X POST localhost:8000/commissions/1/members \
 
 Эндпоинты и правила описаны в `docs/tasks/ISSUE-3-meetings-attendance.md`;
 раздел заполняется автором задачи по мере реализации.
+
+| Метод | Путь | Описание |
+|---|---|---|
+| GET | `/meetings/{meeting_id}/quorum` | Предпросмотр кворума: сколько присутствует, сколько нужно, можно ли провести (ISSUE-9, ЛР8) |
