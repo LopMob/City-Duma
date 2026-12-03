@@ -78,7 +78,11 @@ pull_image() {
     printf '%s\n' "$out" | tail -n 2
 }
 
-container_id() { compose ps -a -q "$1" 2>/dev/null | head -n 1; }
+container_id() {
+    docker ps -aq \
+        --filter "label=com.docker.compose.project=$PROJECT" \
+        --filter "label=com.docker.compose.service=$1" | head -n 1
+}
 
 wait_healthy() {
     local deadline=$((SECONDS + HEALTH_TIMEOUT)) id status
